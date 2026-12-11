@@ -1,0 +1,13 @@
+Değişken,Dönüşüm,Test,Deterministik,İstatistik,p-değeri,Gecikme,Sonuç (%5)
+TR GSYH (MA),log düzey,ADF,sabit + trend,-4.2366166020102805,0.0039390778556923235,0,Durağan
+TR GSYH (MA),log düzey,PP,sabit + trend,-4.084296646414816,0.006579443826457546,11,Durağan
+TR GSYH (MA),Δlog,ADF,sabit,-11.06182158657006,4.788293910467535e-20,0,Durağan
+TR GSYH (MA),Δlog,PP,sabit,-13.33310994440054,1.3894194823677227e-59,11,Durağan
+Küresel GSYH (IMF),log düzey,ADF,sabit + trend,-3.5750435831417233,0.03202071296222614,0,Durağan
+Küresel GSYH (IMF),log düzey,PP,sabit + trend,-3.356766393689373,0.05743978413801312,11,Birim kök (durağan değil)
+Küresel GSYH (IMF),Δlog,ADF,sabit,-7.103638050855402,4.106757631094215e-10,1,Durağan
+Küresel GSYH (IMF),Δlog,PP,sabit,-10.03135831860771,3.1394390379886877e-25,11,Durağan
+REDK,log düzey,ADF,sabit + trend,-0.8635790968634669,0.9598916654757644,0,Birim kök (durağan değil)
+REDK,log düzey,PP,sabit + trend,-1.0233418768046594,0.9391890083395202,11,Birim kök (durağan değil)
+REDK,Δlog,ADF,sabit,-7.645764189784008,1.844527812371466e-11,0,Durağan
+REDK,Δlog,PP,sabit,-7.644868774708148,4.5263989671580107e-13,11,Durağan
