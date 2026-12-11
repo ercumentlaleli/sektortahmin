@@ -410,6 +410,14 @@ def main():
                             out_root / "ufe", run_tag, only, meta_extra, "YIUFE_Tahminleri", "Ozet_YIUFE_Tum_Sektorler",
                             fill_path=fill_path)
         ok &= bool(res)
+    # Önceki aylık çalıştırmayla karşılaştırma (varsa)
+    try:
+        import compare_runs
+        compare_runs.OUT = Path(args.out)
+        for pth in compare_runs.compare(None, run_tag, verbose=False):
+            print(f"Karşılaştırma: {pth}")
+    except Exception as e:
+        print(f"UYARI: karşılaştırma üretilemedi: {e!r}")
     return 0 if ok else 1
 
 

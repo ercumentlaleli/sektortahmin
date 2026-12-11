@@ -91,11 +91,24 @@ Opsiyonlar: `--models sue,ufe` (varsayılan ikisi), `--end-year 2032` (varsayıl
 
 ## Aylık karşılaştırma
 
+`run_monthly.py` her çalıştırmanın sonunda bir önceki ayın çıktısıyla otomatik karşılaştırma üretir. Elle çalıştırmak için:
+
 ```bash
-python compare_runs.py --old 2026-11 --new 2026-12
+python compare_runs.py --new 2026-12
 ```
 
-Çıktı `outputs/<yeni ay>/Karsilastirma_<eski>_<yeni>.xlsx`. Her iki model için şu sayfaları içerir: yıllık medyan değişim ve revizyon sayıları, sektör bazında eski/yeni/fark, en büyük revizyonlar, varsayım değişiklikleri, tahmin performansı ve veri dönemleri.
+`--old` verilmezse önceki ay otomatik bulunur. Her model için ayrı dosya üretilir:
+- `outputs/<yeni>/Karsilastirma_SUE_<eski>_<yeni>.xlsx`
+- `outputs/<yeni>/ufe/Karsilastirma_YIUFE_<eski>_<yeni>.xlsx`
+
+Sayfalar:
+- **Özet:** veri/varsayım dönemleri, yıllık medyanlar ve revizyon sayıları, grafikler
+- **Sektör bazında:** eski/yeni/fark, model değişikliği işareti, filtreli
+- **En büyük revizyonlar:** ilk üç tahmin yılı
+- **Varsayımlar**
+- **Tahmin performansı**
+
+Streamlit yan menüsünden de indirilebilir.
 
 ## Kısmi çeyrek kuralı (Aralık 2026 itibarıyla)
 

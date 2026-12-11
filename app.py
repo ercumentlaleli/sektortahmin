@@ -169,6 +169,9 @@ if runs:
             download(f, "⬇ Özet Excel", f"dl_sum_{model}")
         for f in sorted(run_dir.glob(f"*_{run}.zip")):
             download(f, "⬇ Tüm sektör dosyaları (zip)", f"dl_zip_{model}")
+        for f in sorted(run_dir.glob(f"Karsilastirma_*_{run}.xlsx")):
+            prev = f.stem.split("_")[-2]
+            download(f, f"⬇ Önceki ayla karşılaştırma ({prev} → {run})", f"dl_cmp_{model}")
 
 # ------------------------------------------------------------------ sayfalar
 if page == "Genel bakış":
