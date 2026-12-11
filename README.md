@@ -88,3 +88,20 @@ Opsiyonlar: `--models sue,ufe` (varsayılan ikisi), `--end-year 2032` (varsayıl
 | Örneklem içi | Tek adım ileri kalıntılardan ME, MAE, RMSE (çeyreklik log-değişim, yüzde puan). Theil U = model RMSE / naif RMSE. |
 | Çapraz doğrulama | Zaman serisi çapraz doğrulaması (genişleyen pencere, kaydırmalı başlangıç). Son 12 çeyreğin her birinde yalnızca o güne kadarki veriyle gecikmeler AIC ile yeniden seçilir, model yeniden tahmin edilir, 1–4 çeyrek sonrası dinamik olarak tahmin edilir. Açıklayıcıların gerçekleşen değerleri kullanılır (koşullu tahmin). Ufuk bazında ve 4 çeyreklik kümülatif ME, MAE, RMSE, Theil U raporlanır. Naif ölçüt: o güne kadarki ortalama değişim (sürüklenmeli rassal yürüyüş). `--no-cv` ile kapatılabilir. |
 | Çıktılar | Excel: Özet sayfasında "Tahmin performansı" ve "Birim kök testleri" tabloları, "Çapraz Doğrulama" sayfası; özet dosyada RMSE, Theil U, ADF/PP sütunları. Streamlit: sektör sayfasında "Tahmin performansı" ve "Birim kök testleri" sekmeleri, genel bakışta RMSE ve Theil U sütunları. |
+
+## Aylık karşılaştırma
+
+```bash
+python compare_runs.py --old 2026-11 --new 2026-12
+```
+
+Çıktı `outputs/<yeni ay>/Karsilastirma_<eski>_<yeni>.xlsx`. Her iki model için şu sayfaları içerir: yıllık medyan değişim ve revizyon sayıları, sektör bazında eski/yeni/fark, en büyük revizyonlar, varsayım değişiklikleri, tahmin performansı ve veri dönemleri.
+
+## Kısmi çeyrek kuralı (Aralık 2026 itibarıyla)
+
+| Model | Eksik aylı son çeyrek |
+|---|---|
+| SÜE | Tahmin sayılır. Çeyrek = k/3 × açıklanan ayların ortalaması + (1−k/3) × modelin o çeyrek için tek adım tahmini (k = açıklanan ay sayısı). |
+| Yİ-ÜFE | Tahmin sayılır. Kalan aylar = sektörün son değeri × Excel E'nin aylık değişimi. |
+
+NACE adları TÜİK kod listesinden çekilir. Çekilemezse `data/nace_names.json`'daki son kayıtlı liste kullanılır.

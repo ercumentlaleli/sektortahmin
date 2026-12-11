@@ -389,6 +389,13 @@ def main():
 
     tok = ds.tuik_token()
     names = ds.tuik_nace_names(tok)
+    names_file = Path("data/nace_names.json")
+    if names:   # başarılı çekişte sakla
+        names_file.parent.mkdir(parents=True, exist_ok=True)
+        names_file.write_text(json.dumps(names, ensure_ascii=False, indent=0))
+    elif names_file.exists():   # TÜİK kod listesi çekilemezse son kaydedilen adları kullan
+        print("UYARI: NACE adları TÜİK'ten çekilemedi; kayıtlı liste kullanılıyor.")
+        names = json.loads(names_file.read_text())
     base = {"Çalıştırma tarihi": today.isoformat(), "Makro Excel": Path(args.excel).name, "COVID kuklaları": dummy_text}
     meta_extra = {"run_date": today.isoformat(), "dummies": dummy_text}
     ok = True

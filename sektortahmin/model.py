@@ -34,6 +34,8 @@ class ModelSpec:
     sample_start: str        # bağımlı değişken için en erken çeyrek
     sa_note: str             # mevsimsellik arındırması gerekmezse yazılacak not
     partial_as_estimate: bool = False  # True: eksik aylı çeyrek doldurulmuş tahmin sayılır (gerçekleşen değil)
+    partial_fill_model: bool = False   # True: eksik aylar modelin o çeyrek tahminiyle doldurulur
+                                       #   (çeyrek = k/3 x açıklanan ayların ort. + (1-k/3) x model tahmini)
 
 
 SUE_SPEC = ModelSpec(
@@ -41,7 +43,8 @@ SUE_SPEC = ModelSpec(
     dep_source="TÜİK SDMX – SÜE (2021=100), mevsim ve takvim etkisinden arındırılmış",
     dep_unit="SÜE (MA, 2021=100)",
     x_cols=tuple(X_COLS), x_labels=X_LABELS, anchor_col="dl_GSYH", anchor_label="TR GSYH büyümesi",
-    word="büyüme", sample_start="2011Q1", sa_note="Gerek yok (seri zaten MA)")
+    word="büyüme", sample_start="2011Q1", sa_note="Gerek yok (seri zaten MA)",
+    partial_as_estimate=True, partial_fill_model=True)
 
 UFE_SPEC = ModelSpec(
     key="ufe", title="Yurt içi üretici fiyatları (Yİ-ÜFE)", dep_short="Yİ-ÜFE",
@@ -278,6 +281,27 @@ def fit_and_forecast(code: str, y_level_q: pd.Series, n_months: pd.Series, X_dl:
     if RUN_CV:
         cv = V.rolling_origin_cv(df, est_idx, spec.x_cols, select_order_aic, _design, MAXLAG)
     perf = pd.concat([pd.DataFrame(perf_rows), V.cv_metrics(cv)], ignore_index=True)
+
+    # Eksik aylı son çeyrek (SÜE): açıklanan aylar + modelin o çeyrek için tek adım tahmini ile harmanlanır
+    lq = y.index[-1]
+    k = n_months.get(lq, 3)
+    if spec.partial_fill_model and pd.notna(k) and k < 3 and lq > est_idx[-1]:
+        row = {**({"const": 1.0} if USE_CONST else {}), **{c: 0.0 for c in params.index if c[1:] in DUMMY_PERIODS}}
+        for i in range(1, p + 1):
+            row[f"dly(-{i})"] = df.loc[lq - i, "dly"]
+        for x, qq in q.items():
+            for j in range(0, qq + 1):
+                row[f"{x}" + (f"(-{j})" if j else "")] = df.loc[lq - j, x]
+        f_adj = float(sum(params[kk] * v for kk, v in row.items()))
+        f_raw = float(apply_factors(pd.Series([f_adj], index=[lq]), fac, sign=+1).iloc[0])
+        model_lvl = y[lq - 1] * np.exp(f_raw)
+        partial_lvl = y[lq]
+        y = y.copy()
+        y.loc[lq] = k / 3 * partial_lvl + (1 - k / 3) * model_lvl
+        dly_raw = np.log(y).diff()
+        df.loc[lq, "dly"] = float(apply_factors(dly_raw.loc[[lq]], fac).iloc[0])
+        notes.append(f"{lq}: {int(k)} ay açıklandı; çeyrek değeri = {int(k)}/3 x açıklanan ay ort. ({partial_lvl:.2f}) + "
+                     f"{3 - int(k)}/3 x model tahmini ({model_lvl:.2f}) = {y[lq]:.2f}")
 
     # Tahmin: y'nin son gerçekleşeninden sonrası, dinamik
     path = df["dly"].copy()
